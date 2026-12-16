@@ -8,6 +8,48 @@ Uma [skill](https://docs.claude.com/en/docs/claude-code/skills) para o Claude Co
 
 Pedir "automatize este fluxo" a um assistente costuma render testes que parecem prontos, mas têm seletores inventados, login repetido em cada teste, prints soltos e nenhuma execução. A skill dá ao assistente um padrão explícito e regras que evitam esses vícios.
 
+## Como funciona
+
+```mermaid
+flowchart TD
+    A[Pedido de automação] --> B[Explorar o ambiente real e mapear seletores]
+    B --> C[Criar Page Object, suporte.js e specs por área]
+    C --> D[Login com cy.session]
+    D --> E[Um it por cenário, evidência por passo]
+    E --> F[Executar]
+    F --> G{Verde?}
+    G -->|Não| H[Corrigir pela causa raiz]
+    H --> F
+    G -->|Sim| I[Relato: passou, falhou, pulou e divergiu do plano]
+```
+
+## Como a IA participa
+
+A skill é lida pelo Claude Code quando o pedido combina com a descrição. Ela não executa nada sozinha: orienta o assistente a seguir o padrão, e a execução dos testes e a decisão sobre o que entra no projeto continuam com quem pediu.
+
+## Valor para a rotina de qualidade
+
+- Dois pedidos parecidos geram a mesma estrutura de arquivos, o que facilita revisão.
+- Seletor inventado e teste sem execução deixam de ser aceitos como entrega.
+- Cada cenário sai com evidência por passo, então o resultado pode ser auditado.
+
+## Exemplo de uso
+
+Pedido:
+
+```text
+Automatize o fluxo de cadastro desta aplicação com Cypress.
+```
+
+Estrutura que a skill leva o assistente a produzir (como no projeto de exemplo):
+
+```text
+cypress/e2e/cadastro.cy.js                 um it por cenário executável
+cypress/support/pageObjects/CadastroPage.js
+cypress/support/suporte.js                 helper evd (print por passo)
+cypress/evidencias/Cadastro/<Cenário>/01 - passo.png
+```
+
 ## O que a skill impõe
 
 - **Explorar antes de escrever.** Seletores vêm do ambiente aberto e observado, nunca inventados. Tela inexistente vira limitação registrada, não teste falso.
